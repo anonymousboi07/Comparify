@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Comparify</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,6 +75,48 @@ tr.win td{color:var(--olive);font-weight:700}
 .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 a.btn{display:inline-block;text-decoration:none}
 .btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+.tile{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:3px;background:var(--bg);border:1.5px solid var(--ink);font-size:24px;flex:none}
+.tile.big{width:64px;height:64px;font-size:36px}
+.head{align-items:center}
+.tt{flex:1;min-width:0}
+.ph{display:flex;gap:12px;align-items:center}
+.info{margin:10px 0 0;color:var(--mute);font-size:14px}
+.pane a{color:var(--amber)}
+input.q{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:2px solid var(--ink);border-radius:2px;background:var(--bg);color:var(--ink);margin-top:12px}
+.r{display:flex;gap:10px;align-items:center;cursor:pointer}
+.r small{display:block;color:var(--mute);font-size:12px}
+:root{--paper:rgba(235,211,162,.38)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#243238}}
+:root[data-theme="dark"]{--paper:#243238}
+html,body,button,input,a{touch-action:manipulation}
+body{line-height:1.65}
+main{max-width:600px;padding:32px 22px 72px}
+header{flex-direction:column;gap:8px;text-align:center;padding-top:6px}
+.logo{width:34px;height:34px}
+h1{font-size:40px;font-weight:400;letter-spacing:1px}
+.tag{text-align:center;font-style:italic;letter-spacing:.4px;margin:8px 0 26px}
+nav{gap:2px;padding:0;margin-bottom:10px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+nav button{padding:11px 12px;margin-bottom:0;letter-spacing:.3px;border-bottom:2px solid transparent}
+nav button[aria-selected=true]{font-weight:400;border-bottom-color:var(--amber);color:var(--ink)}
+h2{font-size:18px;font-weight:400;letter-spacing:.5px;margin:34px 0 14px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.hint{margin:16px 0 12px}
+.chips{gap:8px}
+.chip{border:1px solid var(--ink);border-radius:999px;padding:5px 13px}
+.chip.on{border-color:var(--olive)}
+.card,.deal.hit{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:16px;margin-bottom:16px}
+.deal.hit{margin-bottom:10px}
+.tile{border:1px solid var(--line);border-radius:50%;background:var(--bg)}
+.qty button{border-width:1px;border-radius:50%}
+.s{border-top:1px solid var(--line);padding:7px 0}
+.head+.s{margin-top:12px}
+td{border-bottom:1px solid var(--line);padding:9px 4px 9px 0}
+th{border-bottom:1px solid var(--ink)}
+.save{padding:16px;border-radius:2px;line-height:1.75}
+.btn{background:var(--ink);color:var(--bg);border-radius:2px;letter-spacing:.4px;font-weight:400;padding:11px 18px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+input.q{border:1px solid var(--ink);background:transparent;padding:13px 14px;margin:14px 0 4px}
+.pane{border-top:2px solid var(--amber);padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px))}
+.note{font-style:italic}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:608px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:3px;transform:translateY(160%);transition:transform .25s}
 #toast.show{transform:none}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -120,15 +162,15 @@ var DEALS=[
  {cat:"Food",item:"Whopper",store:"EatSure",price:209,was:239}
 ];
 var CATS=["Oats","Dairy","Rice and atta","Fruit","Fashion","Food"];
-var st={tab:"groceries",cart:{groceries:{},shopping:{},food:{}},cats:{Oats:true}};
-try{var sv=JSON.parse(localStorage.getItem("comparify")||"null");if(sv){st.cart=sv.cart||st.cart;st.cats=sv.cats||st.cats}}catch(e){}
-function save(){try{localStorage.setItem("comparify",JSON.stringify({cart:st.cart,cats:st.cats}))}catch(e){}}
+var st={tab:"groceries",cart:{groceries:{},shopping:{},food:{}},cats:{Oats:true},off:{},theme:"auto",q:"",nounit:false};
+try{var sv=JSON.parse(localStorage.getItem("comparify")||"null");if(sv){st.cart=sv.cart||st.cart;st.cats=sv.cats||st.cats;st.off=sv.off||{};st.nounit=!!sv.nounit;st.theme=sv.theme||"auto"}}catch(e){}
+function save(){try{localStorage.setItem("comparify",JSON.stringify({cart:st.cart,cats:st.cats,off:st.off,nounit:st.nounit,theme:st.theme}))}catch(e){}}
 function $(s){return document.querySelector(s)}
 function rs(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
 function toast(t){var e=$("#toast");e.textContent=t;e.className="show";clearTimeout(toast.h);toast.h=setTimeout(function(){e.className=""},3200)}
 function hits(){return DEALS.filter(function(d){return st.cats[d.cat]})}
 function per(it,p,q){
-  if(!p)return "";
+  if(!p||st.nounit)return "";
   if(it[3]==="pc")return it[2]>1?"₹"+(p/it[2]).toFixed(1)+" per piece":"";
   return "₹"+(p/it[2]*100).toFixed(1)+" per 100 "+it[3];
 }
@@ -153,40 +195,82 @@ var LINKS={
 };
 function link(store,q){var f=LINKS[store];return f?f(encodeURIComponent(q)):"https://www.google.com/search?q="+encodeURIComponent(store+" "+q)}
 function sheet(o){
-  var h='<div class="pane"><h3>'+o.name+'</h3><div class="at">at '+o.store+'</div><div class="kv">';
+  var h='<div class="pane"><div class="ph"><span class="tile big">'+(o.emoji||"📦")+'</span><div><h3>'+o.name+'</h3><div class="at">'+(o.store?"at "+o.store:o.sub||"")+'</div></div></div>'+(o.info?'<p class="info">'+o.info+'</p>':"")+'<div class="kv">';
   o.rows.forEach(function(r){h+="<span>"+r[0]+"</span><span>"+r[1]+"</span>"});
-  h+='</div><div class="row2"><a class="btn" href="'+link(o.store,o.q||o.name)+'" target="_blank" rel="noopener noreferrer">Open in '+o.store+'</a><button class="btn ghost" data-close="1">Close</button></div><p class="hint">Opens '+o.store+'’s page for this item. If the app is installed, your phone may open it there.</p></div>';
+  h+='</div>'+(o.extra||"")+'<div class="row2">'+(o.store?'<a class="btn" href="'+link(o.store,o.q||o.name)+'" target="_blank" rel="noopener noreferrer">Open in '+o.store+'</a>':"")+'<button class="btn ghost" data-close="1">Close</button></div><p class="hint">'+(o.store?"Opens "+o.store+"’s page for this item. If the app is installed, your phone may open it there.":"Tap open next to an app to see this item there.")+'</p></div>';
   var s=$("#sheet");s.innerHTML=h;s.className="open";
 }
 function openRow(k,i,j){
-  var D=S[k],it=D.items[i],p=it[4][j],av=it[4].filter(Boolean),mn=Math.min.apply(null,av),mx=Math.max.apply(null,av),cs=D.stores[it[4].indexOf(mn)],q=st.cart[k][i]||1,u=per(it,p);
+  var D=view(k),it=D.items[i],p=it[4][j],av=it[4].filter(Boolean),mn=Math.min.apply(null,av),mx=Math.max.apply(null,av),cs=D.stores[it[4].indexOf(mn)],q=st.cart[k][i]||1,u=per(it,p);
   var rows=[["Pack size",it[1]],["Stock",p?"In stock":"Out of stock"],["Price",p?rs(p):"Not available"]];
   if(u)rows.push(["Unit price",u]);
   if(p&&q>1)rows.push(["Your quantity",q+" = "+rs(p*q)]);
   if(p)rows.push(["Against other apps",p===mn?"Cheapest of "+av.length:rs(p-mn)+" more than "+cs]);
   rows.push(["Price range",rs(mn)+" to "+rs(mx)]);
   rows.push(["Delivery fee",D.fees[j]?rs(D.fees[j]):"Free"]);
-  sheet({name:it[0],store:D.stores[j],q:k==="groceries"?it[0]+" "+it[1]:it[0],rows:rows});
+  sheet({name:it[5]+" "+it[0],emoji:it[6],info:it[7],store:D.stores[j],q:k==="groceries"?it[5]+" "+it[0]+" "+it[1]:it[5]+" "+it[0],rows:rows});
 }
 function openDeal(n){
   var d=DEALS[n];
   sheet({name:d.item,store:d.store,rows:[["Deal price",rs(d.price)],["Usual price",rs(d.was)],["You save",rs(d.was-d.price)+" ("+Math.round((1-d.price/d.was)*100)+"%)"],["Category",d.cat],["Your alert",st.cats[d.cat]?"On":"Off"]]});
 }
+document.addEventListener("input",function(e){if(e.target.id==="q"){st.q=e.target.value;$("#res").innerHTML=results()}});
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape")$("#sheet").className="";
-  if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.row||e.target.dataset.deal))e.target.click();
+  if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.row||e.target.dataset.deal||e.target.dataset.item))e.target.click();
 });
+var META={
+"Rolled oats":["Quaker","🥣","Whole grain rolled oats. Cooks in 3 minutes."],"Toned milk":["Amul","🥛","Taaza toned milk, 3% fat, pasteurised."],"Eggs":["Eggoz","🥚","Farm-fresh white eggs, 12 pack."],"Basmati rice":["India Gate","🍚","Aged long-grain basmati."],"Wheat atta":["Aashirvaad","🌾","Whole wheat flour for rotis."],"Peanut butter":["Pintola","🥜","Crunchy, high protein, no added sugar."],"Olive oil":["Figaro","🫒","Pure olive oil for everyday cooking."],"Bananas":["Fresho","🍌","Robusta bananas, sold by weight."],"Greek yogurt":["Epigamia","🥄","Natural, high protein, unsweetened."],"Bread":["Britannia","🍞","Whole wheat sandwich bread."],"Instant noodles":["Maggi","🍜","Masala 2-minute noodles, 4 packs."],"Tea powder":["Tata Tea Gold","☕","Blend of Assam and aged leaf tea."],
+"Plain black tee":["Puma","👕","Cotton crew neck, regular fit."],"Oversized hoodie":["Roadster","🧥","Fleece, drop shoulder, kangaroo pocket."],"Joggers":["Adidas","👖","Tapered fit, elastic waist, zip pockets."],"Backpack":["Wildcraft","🎒","25 litre daypack with laptop sleeve."],"Phone case":["Spigen","📱","Shockproof with raised camera edge."],"Earbuds":["boAt","🎧","Wireless earbuds, up to 50 hours with case."],"Running shoes":["Nike","👟","Revolution 7 cushioned road runners."],"Printed oversized tee":["Bewakoof","👕","Graphic print, oversized fit, cotton."],
+"Margherita pizza":["Domino’s","🍕","Cheese and tomato on a hand-tossed base."],"Whopper":["Burger King","🍔","Flame-grilled burger with fresh toppings."],"Veg burger":["Burger King","🍔","Crispy veg patty, lettuce and mayo."],"Medium fries":["Burger King","🍟","Salted fries, medium pack."],"Garlic bread":["Domino’s","🥖","Buttery garlic bread, 4 pieces."],"Choco lava cake":["Domino’s","🍰","Warm cake with a molten chocolate centre."]
+};
+S.groceries.items.push(["Instant noodles","4-pack, 280 g",280,"g",[58,60,56,57]],["Tea powder","500 g",500,"g",[265,270,262,255]]);
+S.shopping.items.push(["Running shoes","UK 9",1,"pc",[2499,2299,0,2799,0,0,0,0]],["Printed oversized tee","L, 1 pc",1,"pc",[649,599,349,799,449,499,599,399]]);
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+// A section with the apps you switched off in Settings removed, and brand, photo and details added to each item.
+function view(k){
+  var D=S[k],ix=D.stores.map(function(s,j){return j}).filter(function(j){return !st.off[D.stores[j]]});
+  return {label:D.label,hint:D.hint,stores:ix.map(function(j){return D.stores[j]}),fees:ix.map(function(j){return D.fees[j]}),
+    items:D.items.map(function(it){return it.slice(0,4).concat([ix.map(function(j){return it[4][j]})],META[it[0]]||["","📦",""])})};
+}
+function applyTheme(){var r=document.documentElement;if(st.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",st.theme)}
+function results(){
+  var q=(st.q||"").toLowerCase().split(/\s+/).filter(Boolean),h="",n=0;
+  if(!q.length)return '<div class="empty">Search any brand or item, like “Quaker”, “hoodie” or “pizza”.</div>';
+  Object.keys(S).forEach(function(k){var D=view(k);D.items.forEach(function(it,i){
+    var t=(it[5]+" "+it[0]+" "+it[7]+" "+it[1]+" "+D.label).toLowerCase();
+    if(n>=25||!q.every(function(w){return t.indexOf(w)>-1}))return;
+    n++;
+    var av=it[4].filter(Boolean),mn=av.length?Math.min.apply(null,av):0,cs=D.stores[it[4].indexOf(mn)],on=st.cart[k][i];
+    h+='<div class="card r" data-item="'+k+":"+i+'" role="button" tabindex="0"><span class="tile">'+it[6]+'</span><span class="tt"><b>'+it[5]+" "+it[0]+'</b><small>'+it[1]+", "+D.label.toLowerCase()+'</small><small>'+(mn?"from "+rs(mn)+" at "+cs:"out of stock everywhere")+'</small></span><button class="chip'+(on?" on":"")+'" data-add="'+k+":"+i+'">'+(on?"✓ Added":"+ Add")+"</button></div>";
+  })});
+  return h||'<div class="empty">Nothing matches “'+esc(st.q)+'”. Try a brand name or a shorter word.</div>';
+}
+function search(){return '<input class="q" id="q" type="search" placeholder="Search brands and items" value="'+esc(st.q||"")+'" aria-label="Search brands and items"><div id="res">'+results()+"</div>"}
+function settings(){
+  var h='<h2>Appearance</h2><div class="chips">';
+  [["auto","Auto"],["light","Light"],["dark","Dark"]].forEach(function(t){h+='<button class="chip'+(st.theme===t[0]?" on":"")+'" data-theme="'+t[0]+'">'+t[1]+"</button>"});
+  h+='</div><h2>Compare in these apps</h2>';
+  Object.keys(S).forEach(function(k){h+='<p class="hint">'+S[k].label+'</p><div class="chips">';S[k].stores.forEach(function(s){h+='<button class="chip'+(st.off[s]?"":" on")+'" data-store="'+k+":"+s+'">'+s+"</button>"});h+="</div>"});
+  h+='<h2>Prices</h2><div class="chips"><button class="chip'+(st.nounit?"":" on")+'" data-unit="1">Show price per 100 g or ml</button></div><h2>Your data</h2><div class="row2"><button class="btn ghost" data-clear="1">Clear my lists</button><button class="btn ghost" data-reset="1">Reset everything</button></div>';
+  return h;
+}
+function openItem(k,i){
+  var D=view(k),it=D.items[i],q=k==="groceries"?it[5]+" "+it[0]+" "+it[1]:it[5]+" "+it[0],ex='<div class="kv">';
+  D.stores.forEach(function(s,j){var p=it[4][j];ex+="<span>"+s+"</span><span>"+(p?rs(p)+' <a href="'+link(s,q)+'" target="_blank" rel="noopener noreferrer">open</a>':"out of stock")+"</span>"});
+  sheet({name:it[5]+" "+it[0],emoji:it[6],info:it[7],sub:D.label+", "+it[1],rows:[],extra:ex+"</div>"});
+}
 function nav(){
-  var tabs=Object.keys(S).concat("deals"),h="";
+  var tabs=["search"].concat(Object.keys(S),["deals","settings"]),h="";
   tabs.forEach(function(t){
-    var l=t==="deals"?"Deals":S[t].label,n=t==="deals"?hits().length:Object.keys(st.cart[t]).length;
+    var l={search:"Search",deals:"Deals",settings:"Settings"}[t]||S[t].label,n=t==="deals"?hits().length:st.cart[t]?Object.keys(st.cart[t]).length:0;
     h+='<button role="tab" aria-selected="'+(st.tab===t)+'" data-tab="'+t+'">'+l+(n?'<span class="n">'+n+'</span>':"")+"</button>";
   });
   $("#nav").innerHTML=h;
 }
 function list(k){
-  var D=S[k],c=st.cart[k],h='<p class="hint">'+D.hint+' Once an item is in your list, tap any price to see details and open that app.</p><div class="chips">';
-  D.items.forEach(function(it,i){h+='<button class="chip'+(c[i]?" on":"")+'" data-add="'+k+":"+i+'">'+(c[i]?"✓ ":"+ ")+it[0]+"</button>"});
+  var D=view(k),c=st.cart[k],h='<p class="hint">'+D.hint+' Once an item is in your list, tap any price to see details and open that app.</p><div class="chips">';
+  D.items.forEach(function(it,i){h+='<button class="chip'+(c[i]?" on":"")+'" data-add="'+k+":"+i+'">'+(c[i]?"✓ ":"+ ")+it[6]+" "+it[0]+"</button>"});
   h+="</div>";
   var ids=Object.keys(c);
   if(!ids.length)return h+'<div class="empty">Your list is empty. Tap an item above to compare it across '+D.stores.length+" apps.</div>";
@@ -196,7 +280,7 @@ function list(k){
     var it=D.items[i],q=c[i],mn=Infinity,mi=-1;
     it[4].forEach(function(p,j){if(p&&p<mn){mn=p;mi=j}});
     split+=mn*q;used[mi]=1;
-    h+='<div class="card"><div class="head"><b>'+it[0]+'</b><span class="sz">'+it[1]+'</span><div class="qty"><button aria-label="Fewer" data-q="'+k+":"+i+':-1">−</button>'+q+'<button aria-label="More" data-q="'+k+":"+i+':1">+</button></div></div>';
+    h+='<div class="card"><div class="head"><span class="tile">'+it[6]+'</span><span class="tt"><b>'+it[5]+" "+it[0]+'</b><br><span class="sz">'+it[1]+'</span></span><div class="qty"><button aria-label="Fewer" data-q="'+k+":"+i+':-1">−</button>'+q+'<button aria-label="More" data-q="'+k+":"+i+':1">+</button></div></div>';
     it[4].forEach(function(p,j){
       if(p)tot[j]+=p*q;else miss[j]++;
       h+='<div class="s'+(j===mi?" best":"")+(p?"":" na")+'" data-row="'+k+":"+i+":"+j+'" role="button" tabindex="0"><span class="nm">'+D.stores[j]+"</span><b>"+(p?rs(p)+(q>1?" × "+q+" = "+rs(p*q):""):"out of stock")+"</b>"+(per(it,p)?"<small>"+per(it,p)+"</small>":"")+"</div>";
@@ -236,12 +320,13 @@ function dl(d,hit){
 }
 function render(){
   nav();
-  $("#view").innerHTML=st.tab==="deals"?deals():list(st.tab);
+  applyTheme();$("#view").innerHTML=st.tab==="deals"?deals():st.tab==="search"?search():st.tab==="settings"?settings():list(st.tab);
 }
 document.addEventListener("click",function(e){
   if(e.target.closest("[data-close]")||e.target.id==="sheet"){$("#sheet").className="";return}
   var rw=e.target.closest("[data-row]");if(rw){var a0=rw.dataset.row.split(":");openRow(a0[0],+a0[1],+a0[2]);return}
   var dw=e.target.closest("[data-deal]");if(dw){openDeal(+dw.dataset.deal);return}
+  var it0=e.target.closest("[data-item]");if(it0&&!e.target.closest("button")){var a1=it0.dataset.item.split(":");openItem(a1[0],+a1[1]);return}
   if(e.target.closest("a"))return;
   var b=e.target.closest("button");if(!b)return;
   var d=b.dataset,y=window.scrollY;
@@ -250,6 +335,11 @@ document.addEventListener("click",function(e){
   else if(d.q){var p=d.q.split(":"),cc=st.cart[p[0]],n=(cc[p[1]]||0)+Number(p[2]);if(n<1)delete cc[p[1]];else cc[p[1]]=Math.min(n,20);save()}
   else if(d.cat){st.cats[d.cat]=!st.cats[d.cat];save();toast(st.cats[d.cat]?"Alerts on for "+d.cat+".":"Alerts off for "+d.cat+".")}
   else if(d.check){var n2=hits().length;toast(n2?n2+" deal"+(n2>1?"s":"")+" match your alerts.":"No matches yet. Turn on a category first.")}
+  else if(d.theme){st.theme=d.theme;save()}
+  else if(d.store){var ss=d.store.split(":"),sn=ss.slice(1).join(":"),left=S[ss[0]].stores.filter(function(x){return !st.off[x]}).length;if(st.off[sn])delete st.off[sn];else if(left>1)st.off[sn]=1;else toast("Keep at least one app on.");save()}
+  else if(d.unit){st.nounit=!st.nounit;save()}
+  else if(d.clear){st.cart={groceries:{},shopping:{},food:{}};save();toast("Lists cleared.")}
+  else if(d.reset){st.cart={groceries:{},shopping:{},food:{}};st.cats={};st.off={};st.nounit=false;st.theme="auto";st.q="";save();toast("Everything reset.")}
   else return;
   render();window.scrollTo(0,d.tab?0:y);
 });
