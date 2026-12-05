@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comparify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6ecd5;--card:#ebd3a2;--ink:#34454c;--mute:#5d6b6f;--amber:#bb7125;--olive:#6b7140;--line:#c9ad73;--rust:#9c4a2f;--onacc:#fff8e6;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#1c2629;--card:#2b3a40;--ink:#ebd3a2;--mute:#a9a183;--amber:#d98a3d;--olive:#9aa563;--line:#46575d;--rust:#d77a5a;--onacc:#1c2629;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#1c2629;--card:#2b3a40;--ink:#ebd3a2;--mute:#a9a183;--amber:#d98a3d;--olive:#9aa563;--line:#46575d;--rust:#d77a5a;--onacc:#1c2629;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Courier Prime","Courier New",Courier,monospace;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.logo{width:40px;height:40px;color:var(--ink);flex:none}
+h1{margin:0;font-size:34px;line-height:1;letter-spacing:-1px;font-weight:700}
+h1 .a{color:var(--amber)}h1 .b{color:var(--olive)}h1 .c{color:var(--ink)}
+.tag{margin:6px 0 16px;color:var(--mute);font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;border-bottom:2px solid var(--ink)}
+nav button{flex:none;font:inherit;background:none;border:0;color:var(--mute);padding:8px 10px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-10px}
+nav button[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--amber)}
+nav .n{background:var(--amber);color:var(--onacc);border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+h2{font-size:17px;margin:22px 0 8px}
+.hint{color:var(--mute);font-size:13px;margin:12px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;background:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:2px;padding:4px 9px;cursor:pointer}
+.chip.on{background:var(--olive);border-color:var(--olive);color:var(--onacc)}
+.card{background:var(--card);border-radius:3px;padding:12px;margin-bottom:12px}
+.head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.head b{font-size:16px}.head .sz{color:var(--mute);font-size:13px;flex:1}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{font:inherit;width:28px;height:28px;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:2px;cursor:pointer}
+.s{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:5px 0;border-top:1px dashed var(--line);font-size:14px}
+.s small{grid-column:1/3;color:var(--mute);font-size:12px;margin-top:-2px}
+.s.best b{color:var(--olive)}
+.s.best .nm::after{content:" cheapest";color:var(--olive);font-size:12px}
+.s.na{color:var(--mute);text-decoration:line-through}
+.s.na small{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:4px 4px 4px 0}
+td{padding:6px 4px 6px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+td:last-child,th:last-child{text-align:right;padding-right:0}
+tr.win td{color:var(--olive);font-weight:700}
+.miss{color:var(--rust)}
+.save{background:var(--ink);color:var(--bg);padding:12px;border-radius:3px;margin-top:12px}
+.save b{color:var(--card)}
+.empty{border:1.5px dashed var(--line);padding:18px;text-align:center;color:var(--mute);margin-top:14px}
+.deal{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-top:1px dashed var(--line);padding:8px 0}
+.deal.hit{background:var(--card);padding:8px;border-radius:3px;border-top:0;margin-bottom:6px}
+.deal .pc{text-align:right}.deal s{color:var(--mute)}
+.off{color:var(--amber);font-weight:700}
+.btn{font:inherit;font-weight:700;background:var(--amber);color:var(--onacc);border:0;border-radius:2px;padding:9px 14px;cursor:pointer;margin-top:12px}
+.note{font-size:12px;color:var(--mute);margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+.s,.deal{cursor:pointer}
+.s:hover .nm,.deal:hover b{text-decoration:underline}
+#sheet{position:fixed;inset:0;background:rgba(20,28,30,.55);display:none;align-items:flex-end;z-index:20}
+#sheet.open{display:flex}
+.pane{background:var(--bg);width:100%;max-width:640px;margin:0 auto;border-top:3px solid var(--amber);padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:85%;overflow-y:auto}
+.pane h3{margin:0 0 2px;font-size:20px}
+.pane .at{color:var(--mute);font-size:13px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:14px 0 4px;font-size:14px}
+.kv span:nth-child(odd){color:var(--mute)}
+.kv span:nth-child(even){text-align:right}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+a.btn{display:inline-block;text-decoration:none}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:608px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:3px;transform:translateY(160%);transition:transform .25s}
+#toast.show{transform:none}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 8.6 11.4 13v8L4 17zM12.6 13 20 8.6V17l-7.4 4z"/><path fill="currentColor" d="M12 3 19.6 7.5 12 12 4.4 7.5z"/><path fill="#bb7125" d="M9.2 4.9l4 2.3-.1 5.2-1.1.6V7.9z" opacity=".95"/></svg>
+  <h1><span class="a">Com</span><span class="b">par</span><span class="c">ify</span></h1>
+</header>
+<p class="tag">one list, every app, the cheapest cart.</p>
+<nav id="nav" role="tablist"></nav>
+<section id="view"></section>
+<p class="note">Prices, stock and deals shown are sample data for this prototype. Live prices need each app’s own feed or a backend, which this page doesn’t have yet.</p>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Item details"></div>
+<script>
+"use strict";
+// [name, size, amount, kind (g | ml | pc), prices per store in order; 0 = out of stock]
+var S={
+ groceries:{label:"Groceries",hint:"Pick what you need. Prices below are for the same pack size in each app.",
+  stores:["Zepto","Instamart","Blinkit","BigBasket"],fees:[10,15,0,12],
+  items:[["Rolled oats","1 kg",1000,"g",[189,195,182,176]],["Toned milk","1 L",1000,"ml",[68,70,68,66]],["Eggs","12 pcs",12,"pc",[96,99,0,92]],["Basmati rice","5 kg",5000,"g",[689,712,675,649]],["Wheat atta","5 kg",5000,"g",[265,262,270,258]],["Peanut butter","340 g",340,"g",[199,205,189,0]],["Olive oil","1 L",1000,"ml",[899,925,880,865]],["Bananas","1 kg",1000,"g",[58,62,55,60]],["Greek yogurt","400 g",400,"g",[110,0,105,108]],["Bread","400 g",400,"g",[48,50,45,0]]]},
+ shopping:{label:"Shopping",hint:"Pick what you want. Shipping is added where an app charges it.",
+  stores:["Amazon","Flipkart","Meesho","Myntra","Bewakoof","Souled Store","Pop Store","Veirdo"],fees:[0,40,0,0,49,0,49,49],
+  items:[["Plain black tee","M, 1 pc",1,"pc",[499,479,299,549,399,499,0,449]],["Oversized hoodie","M, 1 pc",1,"pc",[1299,1199,799,1499,1099,1399,1250,999]],["Joggers","M, 1 pc",1,"pc",[899,849,599,999,799,949,0,699]],["Backpack","25 L",1,"pc",[799,749,0,1099,0,0,899,0]],["Phone case","1 pc",1,"pc",[299,249,99,399,0,0,0,0]],["Earbuds","1 pair",1,"pc",[1499,1399,0,1799,0,0,0,0]]]},
+ food:{label:"Food",hint:"Pick what you’re craving. Delivery and platform fees are included in the total.",
+  stores:["Domino’s","Burger King","EatSure","Swiggy","Zomato"],fees:[30,35,29,45,48],
+  items:[["Margherita pizza","Medium",1,"pc",[259,0,249,265,262]],["Whopper","1 burger",1,"pc",[0,219,209,225,222]],["Veg burger","1 burger",1,"pc",[0,169,160,175,172]],["Medium fries","1 pack",1,"pc",[0,99,95,105,102]],["Garlic bread","4 pcs",1,"pc",[129,0,125,135,132]],["Choco lava cake","1 pc",1,"pc",[109,0,105,115,112]]]}
+};
+var DEALS=[
+ {cat:"Oats",item:"Rolled oats 1 kg",store:"BigBasket",price:176,was:215},
+ {cat:"Oats",item:"Rolled oats 2 kg",store:"Blinkit",price:339,was:399},
+ {cat:"Dairy",item:"Greek yogurt 400 g",store:"Blinkit",price:105,was:129},
+ {cat:"Dairy",item:"Toned milk 1 L",store:"BigBasket",price:66,was:70},
+ {cat:"Rice and atta",item:"Basmati rice 5 kg",store:"BigBasket",price:649,was:760},
+ {cat:"Fruit",item:"Bananas 1 kg",store:"Blinkit",price:55,was:64},
+ {cat:"Fashion",item:"Oversized hoodie",store:"Meesho",price:799,was:1299},
+ {cat:"Fashion",item:"Plain black tee",store:"Meesho",price:299,was:499},
+ {cat:"Food",item:"Margherita pizza",store:"EatSure",price:249,was:299},
+ {cat:"Food",item:"Whopper",store:"EatSure",price:209,was:239}
+];
+var CATS=["Oats","Dairy","Rice and atta","Fruit","Fashion","Food"];
+var st={tab:"groceries",cart:{groceries:{},shopping:{},food:{}},cats:{Oats:true}};
+try{var sv=JSON.parse(localStorage.getItem("comparify")||"null");if(sv){st.cart=sv.cart||st.cart;st.cats=sv.cats||st.cats}}catch(e){}
+function save(){try{localStorage.setItem("comparify",JSON.stringify({cart:st.cart,cats:st.cats}))}catch(e){}}
+function $(s){return document.querySelector(s)}
+function rs(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function toast(t){var e=$("#toast");e.textContent=t;e.className="show";clearTimeout(toast.h);toast.h=setTimeout(function(){e.className=""},3200)}
+function hits(){return DEALS.filter(function(d){return st.cats[d.cat]})}
+function per(it,p,q){
+  if(!p)return "";
+  if(it[3]==="pc")return it[2]>1?"₹"+(p/it[2]).toFixed(1)+" per piece":"";
+  return "₹"+(p/it[2]*100).toFixed(1)+" per 100 "+it[3];
+}
+// Each app opens its own search for the item. Apps without a known link fall back to a web search.
+var LINKS={
+"Zepto":function(q){return "https://www.zeptonow.com/search?query="+q},
+"Instamart":function(q){return "https://www.swiggy.com/instamart/search?custom_back=true&query="+q},
+"Blinkit":function(q){return "https://blinkit.com/s/?q="+q},
+"BigBasket":function(q){return "https://www.bigbasket.com/ps/?q="+q},
+"Amazon":function(q){return "https://www.amazon.in/s?k="+q},
+"Flipkart":function(q){return "https://www.flipkart.com/search?q="+q},
+"Meesho":function(q){return "https://www.meesho.com/search?q="+q},
+"Myntra":function(q){return "https://www.myntra.com/"+q.replace(/%20/g,"-")},
+"Bewakoof":function(q){return "https://www.bewakoof.com/search/"+q},
+"Souled Store":function(q){return "https://www.thesouledstore.com/search?q="+q},
+"Veirdo":function(q){return "https://www.veirdo.in/search?q="+q},
+"Domino’s":function(){return "https://www.dominos.co.in/"},
+"Burger King":function(){return "https://www.burgerking.in/"},
+"EatSure":function(){return "https://www.eatsure.com/"},
+"Swiggy":function(q){return "https://www.swiggy.com/search?query="+q},
+"Zomato":function(){return "https://www.zomato.com/"}
+};
+function link(store,q){var f=LINKS[store];return f?f(encodeURIComponent(q)):"https://www.google.com/search?q="+encodeURIComponent(store+" "+q)}
+function sheet(o){
+  var h='<div class="pane"><h3>'+o.name+'</h3><div class="at">at '+o.store+'</div><div class="kv">';
+  o.rows.forEach(function(r){h+="<span>"+r[0]+"</span><span>"+r[1]+"</span>"});
+  h+='</div><div class="row2"><a class="btn" href="'+link(o.store,o.q||o.name)+'" target="_blank" rel="noopener noreferrer">Open in '+o.store+'</a><button class="btn ghost" data-close="1">Close</button></div><p class="hint">Opens '+o.store+'’s page for this item. If the app is installed, your phone may open it there.</p></div>';
+  var s=$("#sheet");s.innerHTML=h;s.className="open";
+}
+function openRow(k,i,j){
+  var D=S[k],it=D.items[i],p=it[4][j],av=it[4].filter(Boolean),mn=Math.min.apply(null,av),mx=Math.max.apply(null,av),cs=D.stores[it[4].indexOf(mn)],q=st.cart[k][i]||1,u=per(it,p);
+  var rows=[["Pack size",it[1]],["Stock",p?"In stock":"Out of stock"],["Price",p?rs(p):"Not available"]];
+  if(u)rows.push(["Unit price",u]);
+  if(p&&q>1)rows.push(["Your quantity",q+" = "+rs(p*q)]);
+  if(p)rows.push(["Against other apps",p===mn?"Cheapest of "+av.length:rs(p-mn)+" more than "+cs]);
+  rows.push(["Price range",rs(mn)+" to "+rs(mx)]);
+  rows.push(["Delivery fee",D.fees[j]?rs(D.fees[j]):"Free"]);
+  sheet({name:it[0],store:D.stores[j],q:k==="groceries"?it[0]+" "+it[1]:it[0],rows:rows});
+}
+function openDeal(n){
+  var d=DEALS[n];
+  sheet({name:d.item,store:d.store,rows:[["Deal price",rs(d.price)],["Usual price",rs(d.was)],["You save",rs(d.was-d.price)+" ("+Math.round((1-d.price/d.was)*100)+"%)"],["Category",d.cat],["Your alert",st.cats[d.cat]?"On":"Off"]]});
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")$("#sheet").className="";
+  if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.row||e.target.dataset.deal))e.target.click();
+});
+function nav(){
+  var tabs=Object.keys(S).concat("deals"),h="";
+  tabs.forEach(function(t){
+    var l=t==="deals"?"Deals":S[t].label,n=t==="deals"?hits().length:Object.keys(st.cart[t]).length;
+    h+='<button role="tab" aria-selected="'+(st.tab===t)+'" data-tab="'+t+'">'+l+(n?'<span class="n">'+n+'</span>':"")+"</button>";
+  });
+  $("#nav").innerHTML=h;
+}
+function list(k){
+  var D=S[k],c=st.cart[k],h='<p class="hint">'+D.hint+' Once an item is in your list, tap any price to see details and open that app.</p><div class="chips">';
+  D.items.forEach(function(it,i){h+='<button class="chip'+(c[i]?" on":"")+'" data-add="'+k+":"+i+'">'+(c[i]?"✓ ":"+ ")+it[0]+"</button>"});
+  h+="</div>";
+  var ids=Object.keys(c);
+  if(!ids.length)return h+'<div class="empty">Your list is empty. Tap an item above to compare it across '+D.stores.length+" apps.</div>";
+  var tot=D.stores.map(function(){return 0}),miss=D.stores.map(function(){return 0}),split=0,used={};
+  h+="<h2>Item prices</h2>";
+  ids.forEach(function(i){
+    var it=D.items[i],q=c[i],mn=Infinity,mi=-1;
+    it[4].forEach(function(p,j){if(p&&p<mn){mn=p;mi=j}});
+    split+=mn*q;used[mi]=1;
+    h+='<div class="card"><div class="head"><b>'+it[0]+'</b><span class="sz">'+it[1]+'</span><div class="qty"><button aria-label="Fewer" data-q="'+k+":"+i+':-1">−</button>'+q+'<button aria-label="More" data-q="'+k+":"+i+':1">+</button></div></div>';
+    it[4].forEach(function(p,j){
+      if(p)tot[j]+=p*q;else miss[j]++;
+      h+='<div class="s'+(j===mi?" best":"")+(p?"":" na")+'" data-row="'+k+":"+i+":"+j+'" role="button" tabindex="0"><span class="nm">'+D.stores[j]+"</span><b>"+(p?rs(p)+(q>1?" × "+q+" = "+rs(p*q):""):"out of stock")+"</b>"+(per(it,p)?"<small>"+per(it,p)+"</small>":"")+"</div>";
+    });
+    h+="</div>";
+  });
+  var rows=D.stores.map(function(s,j){return {s:s,j:j,sub:tot[j],fee:D.fees[j],m:miss[j],t:tot[j]+(tot[j]?D.fees[j]:0)}});
+  var full=rows.filter(function(r){return !r.m}),win=full.length?full.reduce(function(a,b){return b.t<a.t?b:a}):null;
+  h+='<h2>Whole cart</h2><div class="card"><table><tr><th>App</th><th>Items</th><th>Fee</th><th>Total</th></tr>';
+  rows.forEach(function(r){
+    h+='<tr class="'+(win&&win.j===r.j?"win":"")+'"><td>'+r.s+(r.m?'<br><span class="miss">missing '+r.m+"</span>":"")+"</td><td>"+rs(r.sub)+"</td><td>"+(r.fee?rs(r.fee):"free")+"</td><td>"+(r.m?"–":rs(r.t))+"</td></tr>";
+  });
+  h+="</table></div>";
+  var fees=Object.keys(used).reduce(function(a,j){return a+D.fees[j]},0),sp=split+fees;
+  h+='<div class="save">';
+  if(win)h+="Cheapest single app: <b>"+win.s+"</b> at <b>"+rs(win.t)+"</b>. ";
+  else h+="No single app has everything in stock. ";
+  h+="Buying each item where it’s cheapest costs <b>"+rs(sp)+"</b> across "+Object.keys(used).length+" app"+(Object.keys(used).length>1?"s":"")+", fees included";
+  if(win){var d=win.t-sp;h+=d>0?", saving <b>"+rs(d)+"</b>.":". One app is the better deal once fees are counted."}else h+=".";
+  return h+"</div>";
+}
+function deals(){
+  var h='<p class="hint">Switch on the categories you want to hear about. Tap a deal to see details and open that app.</p><div class="chips">';
+  CATS.forEach(function(c){h+='<button class="chip'+(st.cats[c]?" on":"")+'" data-cat="'+c+'">'+(st.cats[c]?"🔔 ":"")+c+"</button>"});
+  h+="</div>";
+  var m=hits();
+  h+="<h2>Your alerts ("+m.length+")</h2>";
+  if(!m.length)h+='<div class="empty">No alerts on. Turn on a category to track its deals.</div>';
+  m.forEach(function(d){h+=dl(d,1)});
+  var o=DEALS.filter(function(d){return !st.cats[d.cat]});
+  if(o.length){h+="<h2>Other deals</h2>";o.forEach(function(d){h+=dl(d,0)})}
+  return h+'<button class="btn" data-check="1">Check for new deals</button>';
+}
+function dl(d,hit){
+  var pct=Math.round((1-d.price/d.was)*100);
+  return '<div class="deal'+(hit?" hit":"")+'" data-deal="'+DEALS.indexOf(d)+'" role="button" tabindex="0"><b>'+d.item+'</b><span class="pc">'+rs(d.price)+' <s>'+rs(d.was)+'</s></span><span>'+d.store+" · "+d.cat+'</span><span class="pc off">'+pct+"% off</span></div>";
+}
+function render(){
+  nav();
+  $("#view").innerHTML=st.tab==="deals"?deals():list(st.tab);
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest("[data-close]")||e.target.id==="sheet"){$("#sheet").className="";return}
+  var rw=e.target.closest("[data-row]");if(rw){var a0=rw.dataset.row.split(":");openRow(a0[0],+a0[1],+a0[2]);return}
+  var dw=e.target.closest("[data-deal]");if(dw){openDeal(+dw.dataset.deal);return}
+  if(e.target.closest("a"))return;
+  var b=e.target.closest("button");if(!b)return;
+  var d=b.dataset,y=window.scrollY;
+  if(d.tab){st.tab=d.tab}
+  else if(d.add){var a=d.add.split(":"),c=st.cart[a[0]];if(c[a[1]])delete c[a[1]];else c[a[1]]=1;save()}
+  else if(d.q){var p=d.q.split(":"),cc=st.cart[p[0]],n=(cc[p[1]]||0)+Number(p[2]);if(n<1)delete cc[p[1]];else cc[p[1]]=Math.min(n,20);save()}
+  else if(d.cat){st.cats[d.cat]=!st.cats[d.cat];save();toast(st.cats[d.cat]?"Alerts on for "+d.cat+".":"Alerts off for "+d.cat+".")}
+  else if(d.check){var n2=hits().length;toast(n2?n2+" deal"+(n2>1?"s":"")+" match your alerts.":"No matches yet. Turn on a category first.")}
+  else return;
+  render();window.scrollTo(0,d.tab?0:y);
+});
+render();
+if(hits().length)setTimeout(function(){toast(hits().length+" deals match your alerts. Open Deals to see them.")},600);
+</script>
+</body>
+</html>
